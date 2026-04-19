@@ -1,0 +1,399 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Home, 
+  Search, 
+  Library, 
+  Play, 
+  Pause, 
+  SkipBack, 
+  SkipForward, 
+  Shuffle, 
+  Repeat, 
+  Volume2, 
+  Heart, 
+  Search as SearchIcon,
+  Music,
+  AudioLines,
+  ListMusic
+} from 'lucide-react';
+
+// --- MOCK DATA ---
+const topTracks = [
+  { id: 1, title: "Senja di Ambang Pilu", artist: "Danilla", album: "Telisik", duration: "4:32", cover: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&q=80&w=150&h=150" },
+  { id: 2, title: "Runtuh", artist: "Feby Putri, Fiersa Besari", album: "Runtuh", duration: "3:45", cover: "https://images.unsplash.com/photo-1493225457124-a1a2a5f5f924?auto=format&fit=crop&q=80&w=150&h=150" },
+  { id: 3, title: "Monokrom", artist: "Tulus", album: "Monokrom", duration: "3:34", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=150&h=150" },
+  { id: 4, title: "Evaluasi", artist: "Hindia", album: "Menari Dengan Bayangan", duration: "3:20", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=150&h=150" },
+  { id: 5, title: "Sesuatu di Jogja", artist: "Mocca", album: "Home", duration: "4:15", cover: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=150&h=150" },
+];
+
+const featuredPlaylists = [
+  { id: 1, title: "Fokus Kerja", desc: "Ketukan lo-fi untuk konsentrasi", cover: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=300&h=300" },
+  { id: 2, title: "Santai Sejenak", desc: "Acoustic pop untuk menemani sore", cover: "https://images.unsplash.com/photo-1516280440502-8692da3db52c?auto=format&fit=crop&q=80&w=300&h=300" },
+  { id: 3, title: "Nostalgia 2000an", desc: "Hits Indonesia tahun 2000an", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=300&h=300" },
+  { id: 4, title: "Energi Pagi", desc: "Mulai hari dengan semangat", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=300&h=300" },
+];
+
+const searchCategories = [
+  { id: 1, name: "Pop", color: "bg-blue-900/60" },
+  { id: 2, name: "Indie", color: "bg-emerald-900/60" },
+  { id: 3, name: "Lo-Fi", color: "bg-purple-900/60" },
+  { id: 4, name: "Akustik", color: "bg-orange-900/60" },
+  { id: 5, name: "Rock", color: "bg-red-900/60" },
+  { id: 6, name: "Jazz", color: "bg-yellow-900/60" },
+  { id: 7, name: "Klasik", color: "bg-stone-800" },
+  { id: 8, name: "Hip-Hop", color: "bg-fuchsia-900/60" },
+];
+
+export default function AuraMusicApp() {
+  // --- STATE MANAGEMENT ---
+  const [activeTab, setActiveTab] = useState('home');
+  const [currentSong, setCurrentSong] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  // --- EFEK SIMULASI PROGRESS BAR ---
+  useEffect(() => {
+    let interval;
+    if (isPlaying && currentSong) {
+      interval = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 100) {
+            setIsPlaying(false);
+            return 0;
+          }
+          return prev + 0.5; // Simulasi pergerakan lambat
+        });
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isPlaying, currentSong]);
+
+  // --- HELPER FUNCTIONS ---
+  const handlePlaySong = (song) => {
+    if (currentSong?.id === song.id) {
+      setIsPlaying(!isPlaying);
+    } else {
+      setCurrentSong(song);
+      setIsPlaying(true);
+      setProgress(0);
+    }
+  };
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return "Selamat Pagi";
+    if (hour >= 12 && hour < 15) return "Selamat Siang";
+    if (hour >= 15 && hour < 18) return "Selamat Sore";
+    return "Selamat Malam";
+  };
+
+  // Dinamis background gradient berdasarkan tab aktif
+  const getGradientColor = () => {
+    switch(activeTab) {
+      case 'home': return 'from-emerald-900/40';
+      case 'search': return 'from-blue-900/40';
+      case 'library': return 'from-purple-900/40';
+      default: return 'from-neutral-900';
+    }
+  };
+
+  // --- KOMPONEN HALAMAN ---
+  const HomeView = () => (
+    <div className="animate-[fadeInUp_0.4s_ease-out_forwards] opacity-0">
+      <h1 className="text-3xl font-bold mb-8">{getGreeting()}</h1>
+      
+      {/* Featured Playlists */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        {featuredPlaylists.map(playlist => (
+          <div key={playlist.id} className="group bg-white/5 hover:bg-white/10 transition-all duration-300 rounded-xl overflow-hidden cursor-pointer relative">
+            <div className="flex flex-col md:flex-row items-center md:items-start p-3 gap-4">
+              <img src={playlist.cover} alt={playlist.title} className="w-16 h-16 rounded-md object-cover shadow-lg" />
+              <div className="flex flex-col justify-center py-1 hidden md:flex">
+                <h3 className="font-bold text-sm truncate">{playlist.title}</h3>
+              </div>
+              {/* Play button overlay on hover */}
+              <button className="absolute right-4 bottom-4 md:top-1/2 md:-translate-y-1/2 bg-emerald-500 rounded-full p-3 text-black opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 shadow-xl hover:scale-105">
+                <Play className="w-5 h-5 fill-current" />
+              </button>
+            </div>
+            {/* Mobile label fallback */}
+            <div className="md:hidden w-full text-center pb-3">
+              <h3 className="font-bold text-xs px-2 truncate">{playlist.title}</h3>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-xl font-bold mb-4">Lagu Teratas</h2>
+      <div className="flex flex-col space-y-1 mb-8">
+        {/* Table Header (Desktop only) */}
+        <div className="hidden md:grid grid-cols-[50px_minmax(200px,_1fr)_150px_100px] gap-4 px-4 py-2 text-gray-400 text-sm border-b border-white/5 mb-2">
+          <span>#</span>
+          <span>Judul</span>
+          <span>Album</span>
+          <span className="text-right">Durasi</span>
+        </div>
+
+        {/* Tracks list */}
+        {topTracks.map((song, index) => {
+          const isActive = currentSong?.id === song.id;
+          return (
+            <div 
+              key={song.id} 
+              onClick={() => handlePlaySong(song)}
+              className="group grid grid-cols-[40px_1fr_40px] md:grid-cols-[50px_minmax(200px,_1fr)_150px_100px] gap-4 items-center px-2 md:px-4 py-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <div className="flex justify-center text-gray-400 w-full relative">
+                {isActive && isPlaying ? (
+                  <AudioLines className="w-5 h-5 text-emerald-500 animate-pulse" />
+                ) : (
+                  <>
+                    <span className={`group-hover:hidden ${isActive ? 'text-emerald-500' : ''}`}>{index + 1}</span>
+                    <Play className="w-5 h-5 fill-current hidden group-hover:block" />
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-3 overflow-hidden">
+                <img src={song.cover} alt="Cover" className="w-10 h-10 object-cover rounded" />
+                <div className="truncate">
+                  <p className={`font-semibold text-sm md:text-base truncate ${isActive ? 'text-emerald-500' : 'text-white'}`}>
+                    {song.title}
+                  </p>
+                  <p className="text-xs md:text-sm text-gray-400 truncate">{song.artist}</p>
+                </div>
+              </div>
+              <div className="hidden md:block text-sm text-gray-400 truncate">
+                {song.album}
+              </div>
+              <div className="text-sm text-gray-400 text-right pr-2">
+                {song.duration}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  );
+
+  const SearchView = () => (
+    <div className="animate-[fadeInUp_0.4s_ease-out_forwards] opacity-0 flex flex-col h-full">
+      <div className="relative mb-8 sticky top-0 z-10">
+        <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input 
+          type="text" 
+          placeholder="Artis, lagu, atau podcast apa yang ingin kamu putar?"
+          className="w-full bg-white/10 border-transparent focus:border-white/20 focus:bg-white/15 text-white rounded-full py-3 pl-12 pr-4 outline-none transition-all"
+        />
+      </div>
+      
+      <h2 className="text-xl font-bold mb-6">Jelajahi Semua</h2>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 pb-8">
+        {searchCategories.map(cat => (
+          <div key={cat.id} className={`${cat.color} rounded-xl p-4 aspect-square relative overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform shadow-lg`}>
+            <h3 className="text-lg md:text-xl font-bold text-white">{cat.name}</h3>
+            {/* Dekorasi abstrak */}
+            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-black/20 rounded-full blur-xl"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const LibraryView = () => (
+    <div className="animate-[fadeInUp_0.4s_ease-out_forwards] opacity-0 h-full flex flex-col items-center justify-center text-center px-4">
+      <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6">
+        <ListMusic className="w-10 h-10 text-gray-400" />
+      </div>
+      <h2 className="text-2xl font-bold mb-2">Belum ada lagu tersimpan</h2>
+      <p className="text-gray-400 max-w-sm mb-8">Temukan dan simpan lagu favoritmu ke koleksi agar mudah diputar kembali kapan saja.</p>
+      <button 
+        onClick={() => setActiveTab('search')}
+        className="bg-white text-black font-bold py-3 px-8 rounded-full hover:scale-105 transition-transform"
+      >
+        Cari Musik
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden font-sans selection:bg-emerald-500/30">
+      
+      {/* --- STYLES INLINE UNTUK ANIMASI KEYFRAMES --- */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}} />
+
+      {/* --- DESKTOP SIDEBAR --- */}
+      <aside className="w-[240px] bg-[#121212] flex-col hidden md:flex z-50 p-6 pt-8 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
+        <div className="flex items-center gap-2 mb-10 text-emerald-500">
+          <AudioLines className="w-8 h-8" />
+          <span className="text-2xl font-bold text-white tracking-tight">Aura Music</span>
+        </div>
+        
+        <nav className="flex flex-col gap-5 text-gray-400 font-semibold mb-10">
+          <button 
+            onClick={() => setActiveTab('home')}
+            className={`flex items-center gap-4 transition-colors hover:text-white ${activeTab === 'home' ? 'text-white' : ''}`}
+          >
+            <Home className="w-6 h-6" /> Beranda
+          </button>
+          <button 
+            onClick={() => setActiveTab('search')}
+            className={`flex items-center gap-4 transition-colors hover:text-white ${activeTab === 'search' ? 'text-white' : ''}`}
+          >
+            <SearchIcon className="w-6 h-6" /> Cari
+          </button>
+          <button 
+            onClick={() => setActiveTab('library')}
+            className={`flex items-center gap-4 transition-colors hover:text-white ${activeTab === 'library' ? 'text-white' : ''}`}
+          >
+            <Library className="w-6 h-6" /> Koleksi
+          </button>
+        </nav>
+
+        <div className="mt-4 pt-6 border-t border-white/10">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Playlist Anda</span>
+          </div>
+          <div className="flex flex-col gap-3 text-sm text-gray-400">
+            <span className="hover:text-white cursor-pointer truncate">Lagu Favorit</span>
+            <span className="hover:text-white cursor-pointer truncate">Kompilasi Chill</span>
+            <span className="hover:text-white cursor-pointer truncate">Mix Harian 1</span>
+          </div>
+        </div>
+      </aside>
+
+      {/* --- MAIN CONTENT AREA --- */}
+      <main className="flex-1 relative overflow-y-auto pb-[140px] md:pb-[90px]">
+        {/* Dynamic Top Gradient */}
+        <div className={`absolute top-0 left-0 right-0 h-[400px] bg-gradient-to-b ${getGradientColor()} to-[#0a0a0a] opacity-50 transition-colors duration-1000 pointer-events-none -z-10`} />
+        
+        {/* Top Padding */}
+        <div className="p-4 md:p-8 pt-12 md:pt-8 min-h-full">
+          {activeTab === 'home' && <HomeView />}
+          {activeTab === 'search' && <SearchView />}
+          {activeTab === 'library' && <LibraryView />}
+        </div>
+      </main>
+
+      {/* --- MUSIC PLAYER (PERSISTENT BOTTOM) --- */}
+      {/* fixed bottom 65px (height of mobile nav) on mobile, bottom 0 on desktop */}
+      <div className="fixed bottom-[65px] md:bottom-0 left-0 right-0 h-[70px] md:h-[90px] bg-[#121212] border-t border-white/10 flex items-center justify-between px-3 md:px-6 z-40">
+        
+        {/* Mobile thin progress line */}
+        <div className="md:hidden absolute top-0 left-0 right-0 h-[2px] bg-white/10">
+          <div className="h-full bg-emerald-500 rounded-r-full transition-all duration-300" style={{ width: `${progress}%` }} />
+        </div>
+
+        {/* Left: Info */}
+        <div className="flex items-center gap-3 md:gap-4 w-[40%] md:w-[30%] overflow-hidden">
+          {currentSong ? (
+            <>
+              <img src={currentSong.cover} alt="" className="w-10 h-10 md:w-14 md:h-14 rounded-md object-cover flex-shrink-0 shadow-lg" />
+              <div className="truncate pr-2">
+                <div className="text-xs md:text-sm font-semibold truncate text-white">{currentSong.title}</div>
+                <div className="text-[10px] md:text-xs text-gray-400 truncate">{currentSong.artist}</div>
+              </div>
+              <button className="text-gray-400 hover:text-emerald-500 transition-colors flex-shrink-0 hidden md:block">
+                <Heart className="w-4 h-4 md:w-5 md:h-5" />
+              </button>
+            </>
+          ) : (
+            <div className="flex items-center gap-4 opacity-50">
+              <div className="w-10 h-10 md:w-14 md:h-14 bg-white/10 rounded-md flex items-center justify-center">
+                <Music className="w-6 h-6 text-gray-400" />
+              </div>
+              <div className="hidden md:block">
+                <div className="w-24 h-4 bg-white/10 rounded mb-2"></div>
+                <div className="w-16 h-3 bg-white/10 rounded"></div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Center: Controls */}
+        <div className="flex flex-col items-center justify-center w-[40%] max-w-[400px]">
+          <div className="flex items-center gap-4 md:gap-6">
+            <button className="text-gray-400 hover:text-white transition-colors hidden md:block">
+              <Shuffle className="w-4 h-4" />
+            </button>
+            <button className="text-gray-400 hover:text-white transition-colors">
+              <SkipBack className="w-5 h-5 md:w-6 md:h-6 fill-current" />
+            </button>
+            <button 
+              onClick={() => { if(currentSong) setIsPlaying(!isPlaying) }}
+              className={`bg-white hover:scale-105 transition-transform rounded-full p-2 md:p-3 text-black shadow-lg ${!currentSong && 'opacity-50 cursor-not-allowed hover:scale-100'}`}
+            >
+              {isPlaying ? <Pause className="w-5 h-5 md:w-6 md:h-6 fill-current" /> : <Play className="w-5 h-5 md:w-6 md:h-6 fill-current translate-x-[1px]" />}
+            </button>
+            <button className="text-gray-400 hover:text-white transition-colors">
+              <SkipForward className="w-5 h-5 md:w-6 md:h-6 fill-current" />
+            </button>
+            <button className="text-gray-400 hover:text-white transition-colors hidden md:block">
+              <Repeat className="w-4 h-4" />
+            </button>
+          </div>
+          
+          {/* Desktop Progress Bar */}
+          <div className="hidden md:flex items-center gap-2 w-full mt-2 text-xs text-gray-400">
+            <span>{currentSong ? "0:00" : "-:--"}</span>
+            <div className="flex-1 h-1 bg-white/20 rounded-full group cursor-pointer relative flex items-center">
+              <div 
+                className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+              {/* Fake drag handle indicator on hover */}
+              <div className="absolute w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow-md transition-opacity -ml-1.5" style={{ left: `${progress}%` }} />
+            </div>
+            <span>{currentSong ? currentSong.duration : "-:--"}</span>
+          </div>
+        </div>
+
+        {/* Right: Volume (Desktop) */}
+        <div className="hidden md:flex items-center justify-end gap-3 w-[30%] text-gray-400">
+          <button className="hover:text-white transition-colors">
+            <Volume2 className="w-5 h-5" />
+          </button>
+          <div className="w-24 h-1 bg-white/20 rounded-full group cursor-pointer flex items-center relative">
+            <div className="h-full bg-white group-hover:bg-emerald-500 transition-colors w-2/3 rounded-full" />
+            <div className="absolute w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow-md transition-opacity left-2/3 -ml-1.5" />
+          </div>
+        </div>
+        
+        {/* Mobile right corner placeholder to balance flex space */}
+        <div className="md:hidden w-[20%] flex justify-end">
+           {currentSong && <Heart className="w-5 h-5 text-gray-400" />}
+        </div>
+      </div>
+
+      {/* --- MOBILE BOTTOM NAV (FLOATING / PERSISTENT) --- */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[65px] bg-[#121212]/95 backdrop-blur-lg border-t border-white/5 flex items-center justify-around px-2 z-50">
+        <button 
+          onClick={() => setActiveTab('home')}
+          className={`flex flex-col items-center gap-1 p-2 ${activeTab === 'home' ? 'text-white' : 'text-gray-500'}`}
+        >
+          <Home className="w-6 h-6" />
+          <span className="text-[10px] font-medium">Beranda</span>
+        </button>
+        <button 
+          onClick={() => setActiveTab('search')}
+          className={`flex flex-col items-center gap-1 p-2 ${activeTab === 'search' ? 'text-white' : 'text-gray-500'}`}
+        >
+          <SearchIcon className="w-6 h-6" />
+          <span className="text-[10px] font-medium">Cari</span>
+        </button>
+        <button 
+          onClick={() => setActiveTab('library')}
+          className={`flex flex-col items-center gap-1 p-2 ${activeTab === 'library' ? 'text-white' : 'text-gray-500'}`}
+        >
+          <Library className="w-6 h-6" />
+          <span className="text-[10px] font-medium">Koleksi</span>
+        </button>
+      </nav>
+
+    </div>
+  );
+}
